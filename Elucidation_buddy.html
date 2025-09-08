@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence-Based Reasoning Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .evidence-section {
+            flex: 1;
+            padding: 30px;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .questions-section {
+            flex: 1;
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .evidence-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .evidence-item:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .evidence-item.selected {
+            border-color: #2980b9;
+            background-color: #ebf3fd;
+        }
+
+        .evidence-item.completed {
+            border-width: 3px;
+        }
+
+        .evidence-text {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .status-icon {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .confirmed-clues {
+            padding: 30px;
+            background-color: #f1f3f4;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .confirmed-clue {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .confirmed-evidence {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .confirmed-question {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .confirmed-answer {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .no-questions {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .progress-bar {
+            background-color: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Color scheme for completed evidence groups */
+        .color-1 { border-color: #ff9999 !important; background-color: #fff5f5 !important; }
+        .color-2 { border-color: #99ccff !important; background-color: #f0f8ff !important; }
+        .color-3 { border-color: #99ff99 !important; background-color: #f0fff0 !important; }
+        .color-4 { border-color: #ffcc99 !important; background-color: #fff8f0 !important; }
+        .color-5 { border-color: #cc99ff !important; background-color: #f8f0ff !important; }
+        .color-6 { border-color: #ffff99 !important; background-color: #fffff0 !important; }
+        .color-7 { border-color: #ff99cc !important; background-color: #fff0f8 !important; }
+        .color-8 { border-color: #99ffcc !important; background-color: #f0fff8 !important; }
+
+        .clue-color-1 { border-left-color: #ff6666 !important; background-color: #fff5f5 !important; }
+        .clue-color-2 { border-left-color: #6699ff !important; background-color: #f0f8ff !important; }
+        .clue-color-3 { border-left-color: #66ff66 !important; background-color: #f0fff0 !important; }
+        .clue-color-4 { border-left-color: #ff9966 !important; background-color: #fff8f0 !important; }
+        .clue-color-5 { border-left-color: #9966ff !important; background-color: #f8f0ff !important; }
+        .clue-color-6 { border-left-color: #ffff66 !important; background-color: #fffff0 !important; }
+        .clue-color-7 { border-left-color: #ff66cc !important; background-color: #fff0f8 !important; }
+        .clue-color-8 { border-left-color: #66ffcc !important; background-color: #f0fff8 !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Evidence-Based Reasoning Tool</h1>
+            <p>Click on evidence statements to reveal guiding questions and practice your analytical skills</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="main-content">
+            <div class="evidence-section">
+                <h2 class="section-title">Evidence Statements</h2>
+                <div id="evidenceList"></div>
+            </div>
+            
+            <div class="questions-section">
+                <h2 class="section-title">Guiding Questions</h2>
+                <div id="questionsContainer">
+                    <div class="no-questions">
+                        Select an evidence statement to view related questions
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirmed-clues">
+            <h2 class="section-title">Confirmed Clues</h2>
+            <div id="confirmedClues">
+                <div class="no-questions">
+                    Correctly answered questions will appear here
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data from the Excel file
+        const data = [
+            {
+                evidence: "Compounds P (C₃H₆O₂) and Q (C₂H₄O₃) give effervescence with sodium metal.",
+                questions: [
+                    {
+                        question: "Since compounds P (C₃H₆O₂) and Q (C₂H₄O₃) give effervescence with sodium metal, what type of reaction has occurred?",
+                        options: ["Electrophilic addition", "Elimination", "Nucleophilic substitution", "Redox"],
+                        correct: 3
+                    },
+                    {
+                        question: "Based on the reaction of P and Q with sodium metal, what structural feature can be deduced about P and Q?",
+                        options: ["ester group", "C=C double bond", "carbonyl group", "(-OH) hydroxyl or carboxylic acid group"],
+                        correct: 3
+                    }
+                ]
+            },
+            {
+                evidence: "Both P and Q do not exhibit enantiomerism.",
+                questions: [
+                    {
+                        question: "Since both P and Q do not exhibit enantiomerism, what structural feature can be deduced about P and Q?",
+                        options: ["Presence of a chiral carbon", "No chiral carbon present", "Presence of a benzene ring", ""],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                evidence: "P also gives a brick-red precipitate when warmed with Fehling's solution.",
+                questions: [
+                    {
+                        question: "Since P gives a brick-red precipitate when warmed with Fehling's solution, what type of reaction has occurred?",
+                        options: ["Electrophilic substitution", "Free radical substitution", "Nucleophilic addition", "Oxidation"],
+                        correct: 3
+                    },
+                    {
+                        question: "Based on the reaction of P with Fehling's solution, what structural feature can be deduced about P?",
+                        options: ["C=C double bond", "carboxylic acid", "alphatic aldehyde", "ketone"],
+                        correct: 2
+                    }
+                ]
+            },
+            {
+                evidence: "Q also gives effervescence with aqueous sodium carbonate.",
+                questions: [
+                    {
+                        question: "Since Q gives effervescence with aqueous sodium carbonate, what type of reaction has occurred?",
+                        options: ["Free radical substitution", "Nucleophilic substitution", "Acid-base/neutralisation", "Electrophilic addition"],
+                        correct: 2
+                    },
+                    {
+                        question: "Based on the reaction of Q with sodium carbonate, what structural feature can be deduced about Q?",
+                        options: ["ketone", "carboxylic acid", "C=C double bond", "(-OH) hydroxyl"],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                evidence: "P reacts with H₂, Pt to form R (C₃H₈O₂)",
+                questions: [
+                    {
+                        question: "Since P (aldehyde) reacts with H₂ and Pt to form R (C₃H₈O₂), what type of reaction has occurred?",
+                        options: ["Elimination", "Free radical substitution", "Electrophilic substitution", "Reduction"],
+                        correct: 3
+                    },
+                    {
+                        question: "Based on the reaction of P (aldehyde) with H₂ and Pt, what structural feature can be deduced about R?",
+                        options: ["primary alcohol", "carboxylic acid", "ketone", "C=C double bond"],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // State management
+        let selectedEvidence = null;
+        let answeredQuestions = new Set();
+        let confirmedClues = [];
+        let evidenceColors = {};
+        let colorIndex = 1;
+
+        // Initialize the application
+        function init() {
+            renderEvidence();
+            updateProgress();
+        }
+
+        // Render evidence statements
+        function renderEvidence() {
+            const evidenceList = document.getElementById('evidenceList');
+            evidenceList.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const evidenceDiv = document.createElement('div');
+                evidenceDiv.className = 'evidence-item';
+                evidenceDiv.dataset.index = index;
+                
+                // Check if all questions for this evidence are answered
+                const allQuestionsAnswered = item.questions.every(q => 
+                    answeredQuestions.has(`${index}-${item.questions.indexOf(q)}`)
+                );
+                
+                if (allQuestionsAnswered) {
+                    evidenceDiv.classList.add('completed');
+                    if (!evidenceColors[index]) {
+                        evidenceColors[index] = colorIndex++;
+                    }
+                    evidenceDiv.classList.add(`color-${evidenceColors[index]}`);
+                }
+
+                evidenceDiv.innerHTML = `
+                    <div class="evidence-text">${item.evidence}</div>
+                `;
+
+                evidenceDiv.addEventListener('click', () => selectEvidence(index));
+                evidenceList.appendChild(evidenceDiv);
+            });
+        }
+
+        // Select evidence and show questions
+        function selectEvidence(index) {
+            selectedEvidence = index;
+            
+            // Update evidence selection visual
+            document.querySelectorAll('.evidence-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            document.querySelector(`[data-index="${index}"]`).classList.add('selected');
+
+            renderQuestions(index);
+        }
+
+        // Render questions for selected evidence
+        function renderQuestions(evidenceIndex) {
+            const questionsContainer = document.getElementById('questionsContainer');
+            const evidence = data[evidenceIndex];
+            
+            questionsContainer.innerHTML = '';
+
+            evidence.questions.forEach((question, questionIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                
+                const isAnswered = answeredQuestions.has(`${evidenceIndex}-${questionIndex}`);
+                
+                questionDiv.innerHTML = `
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, optionIndex) => {
+                            if (option === "") return ""; // Skip empty options
+                            
+                            let optionClass = 'option';
+                            let statusIcon = '';
+                            
+                            if (isAnswered) {
+                                optionClass += ' disabled';
+                                if (optionIndex === question.correct) {
+                                    optionClass += ' correct';
+                                    statusIcon = '<span class="status-icon">✅</span>';
+                                }
+                            }
+                            
+                            return `
+                                <div class="${optionClass}" data-evidence="${evidenceIndex}" data-question="${questionIndex}" data-option="${optionIndex}">
+                                    ${statusIcon}
+                                    <span>${option}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                questionsContainer.appendChild(questionDiv);
+            });
+
+            // Add click listeners to options
+            document.querySelectorAll('.option:not(.disabled)').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        // Handle option selection
+        function handleOptionClick(event) {
+            const option = event.currentTarget;
+            const evidenceIndex = parseInt(option.dataset.evidence);
+            const questionIndex = parseInt(option.dataset.question);
+            const optionIndex = parseInt(option.dataset.option);
+            
+            const question = data[evidenceIndex].questions[questionIndex];
+            const isCorrect = optionIndex === question.correct;
+            
+            // Remove any existing status from this question's options
+            const questionContainer = option.closest('.question-container');
+            questionContainer.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.querySelector('.status-icon')?.remove();
+            });
+
+            // Add status to clicked option
+            if (isCorrect) {
+                option.classList.add('correct');
+                option.innerHTML = '<span class="status-icon">✅</span>' + option.innerHTML;
+                
+                // Mark as answered
+                answeredQuestions.add(`${evidenceIndex}-${questionIndex}`);
+                
+                // Add to confirmed clues
+                addConfirmedClue(evidenceIndex, questionIndex, question.options[optionIndex]);
+                
+                // Disable all options for this question
+                questionContainer.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.add('disabled');
+                    opt.removeEventListener('click', handleOptionClick);
+                });
+                
+                // Update evidence rendering and progress
+                renderEvidence();
+                updateProgress();
+                renderConfirmedClues();
+                
+            } else {
+                option.classList.add('incorrect');
+                option.innerHTML = '<span class="status-icon">❌</span>' + option.innerHTML;
+                
+                // Remove incorrect styling after a delay
+                setTimeout(() => {
+                    option.classList.remove('incorrect');
+                    option.querySelector('.status-icon')?.remove();
+                }, 1500);
+            }
+        }
+
+        // Add confirmed clue
+        function addConfirmedClue(evidenceIndex, questionIndex, correctAnswer) {
+            const evidence = data[evidenceIndex];
+            const question = evidence.questions[questionIndex];
+            
+            confirmedClues.push({
+                evidenceIndex,
+                evidence: evidence.evidence,
+                question: question.question,
+                answer: correctAnswer
+            });
+        }
+
+        // Render confirmed clues
+        function renderConfirmedClues() {
+            const confirmedCluesContainer = document.getElementById('confirmedClues');
+            
+            if (confirmedClues.length === 0) {
+                confirmedCluesContainer.innerHTML = '<div class="no-questions">Correctly answered questions will appear here</div>';
+                return;
+            }
+
+            confirmedCluesContainer.innerHTML = '';
+            
+            confirmedClues.forEach(clue => {
+                const clueDiv = document.createElement('div');
+                clueDiv.className = 'confirmed-clue';
+                
+                // Apply color if evidence is completed
+                if (evidenceColors[clue.evidenceIndex]) {
+                    clueDiv.classList.add(`clue-color-${evidenceColors[clue.evidenceIndex]}`);
+                }
+                
+                clueDiv.innerHTML = `
+                    <div class="confirmed-evidence">${clue.evidence}</div>
+                    <div class="confirmed-question">${clue.question}</div>
+                    <div class="confirmed-answer">${clue.answer}</div>
+                `;
+                
+                confirmedCluesContainer.appendChild(clueDiv);
+            });
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const totalQuestions = data.reduce((sum, evidence) => sum + evidence.questions.length, 0);
+            const answeredCount = answeredQuestions.size;
+            const progressPercentage = (answeredCount / totalQuestions) * 100;
+            
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
